@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "667690376056",
+    "project_id": "telugubhakti-85f77",
+    "storage_bucket": "telugubhakti-85f77.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:667690376056:android:d37bb2a09159175f45068d",
+        "android_client_info": {
+          "package_name": "com.telugubhakti.statusmaker"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyByf7QfCDcSnDO3xrNPs948Frgsq32UL2Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

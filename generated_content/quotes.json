@@ -1,0 +1,252 @@
+[
+  {
+    "id": "krishna_q1",
+    "text": "భక్తి ఉన్న చోటే భగవంతుడు ఉంటాడు 🙏",
+    "godName": "Krishna"
+  },
+  {
+    "id": "krishna_q2",
+    "text": "కృష్ణుని స్మరణతో మనసు శాంతిస్తుంది 🙏",
+    "godName": "Krishna"
+  },
+  {
+    "id": "krishna_q3",
+    "text": "హరే కృష్ణ హరే రామ 🙏",
+    "godName": "Krishna"
+  },
+  {
+    "id": "krishna_q4",
+    "text": "కర్మ చేయి, ఫలితం దేవునికి వదిలు 🙏",
+    "godName": "Krishna"
+  },
+  {
+    "id": "krishna_q5",
+    "text": "గోవిందా గోవిందా శ్రీ కృష్ణ గోవిందా 🙏",
+    "godName": "Krishna"
+  },
+  {
+    "id": "shiva_q1",
+    "text": "ఓం నమః శివాయ 🙏",
+    "godName": "Shiva"
+  },
+  {
+    "id": "shiva_q2",
+    "text": "శివుని కృపతో అన్ని కష్టాలు తొలగిపోతాయి 🙏",
+    "godName": "Shiva"
+  },
+  {
+    "id": "shiva_q3",
+    "text": "మహాదేవుని ధ్యానంతో మోక్షం లభిస్తుంది 🙏",
+    "godName": "Shiva"
+  },
+  {
+    "id": "shiva_q4",
+    "text": "శంభో శంకర దేవాది దేవ 🙏",
+    "godName": "Shiva"
+  },
+  {
+    "id": "shiva_q5",
+    "text": "హర హర మహాదేవ శంభో శంకర 🙏",
+    "godName": "Shiva"
+  },
+  {
+    "id": "ganesha_q1",
+    "text": "గణపతి బప్పా మోరియా 🙏",
+    "godName": "Ganesha"
+  },
+  {
+    "id": "ganesha_q2",
+    "text": "వినాయకుని పూజతో అడ్డంకులు తొలగిపోతాయి 🙏",
+    "godName": "Ganesha"
+  },
+  {
+    "id": "ganesha_q3",
+    "text": "గణేష స్మరణతో ప్రతి పని విజయవంతమవుతుంది 🙏",
+    "godName": "Ganesha"
+  },
+  {
+    "id": "ganesha_q4",
+    "text": "శ్రీ గణేశాయ నమః 🙏",
+    "godName": "Ganesha"
+  },
+  {
+    "id": "ganesha_q5",
+    "text": "విఘ్నేశ్వరుని అనుగ్రహంతో జీవితం సుఖమవుతుంది 🙏",
+    "godName": "Ganesha"
+  },
+  {
+    "id": "hanuman_q1",
+    "text": "జై హనుమాన్ జ్ఞాన గుణ సాగర 🙏",
+    "godName": "Hanuman"
+  },
+  {
+    "id": "hanuman_q2",
+    "text": "ఆంజనేయుని భక్తితో భయం పోతుంది 🙏",
+    "godName": "Hanuman"
+  },
+  {
+    "id": "hanuman_q3",
+    "text": "హనుమాన్ చాలీసా పఠనంతో శక్తి వస్తుంది 🙏",
+    "godName": "Hanuman"
+  },
+  {
+    "id": "hanuman_q4",
+    "text": "ఆంజనేయాయ నమః 🙏",
+    "godName": "Hanuman"
+  },
+  {
+    "id": "hanuman_q5",
+    "text": "రాముని భక్తుడైన హనుమాన్ సదా రక్షిస్తాడు 🙏",
+    "godName": "Hanuman"
+  },
+  {
+    "id": "lakshmi_q1",
+    "text": "లక్ష్మీ దేవి కృపతో సంపద వస్తుంది 🙏",
+    "godName": "Lakshmi"
+  },
+  {
+    "id": "lakshmi_q2",
+    "text": "శ్రీ మహాలక్ష్మ్యై నమః 🙏",
+    "godName": "Lakshmi"
+  },
+  {
+    "id": "lakshmi_q3",
+    "text": "అమ్మ లక్ష్మి అనుగ్రహంతో ఇల్లు వెలుగుతుంది 🙏",
+    "godName": "Lakshmi"
+  },
+  {
+    "id": "lakshmi_q4",
+    "text": "లక్ష్మీ కటాక్షంతో దారిద్ర్యం తొలగిపోతుంది 🙏",
+    "godName": "Lakshmi"
+  },
+  {
+    "id": "lakshmi_q5",
+    "text": "జయ జయ లక్ష్మి అమ్మా 🙏",
+    "godName": "Lakshmi"
+  },
+  {
+    "id": "saraswati_q1",
+    "text": "సరస్వతి అనుగ్రహంతో విద్య వస్తుంది 🙏",
+    "godName": "Saraswati"
+  },
+  {
+    "id": "saraswati_q2",
+    "text": "శ్రీ సరస్వత్యై నమః 🙏",
+    "godName": "Saraswati"
+  },
+  {
+    "id": "saraswati_q3",
+    "text": "వాగ్దేవి కృపతో జ్ఞానం పెరుగుతుంది 🙏",
+    "godName": "Saraswati"
+  },
+  {
+    "id": "saraswati_q4",
+    "text": "అమ్మ సరస్వతి దీవెనతో బుద్ధి వికసిస్తుంది 🙏",
+    "godName": "Saraswati"
+  },
+  {
+    "id": "saraswati_q5",
+    "text": "విద్యా దదాతి వినయం 🙏",
+    "godName": "Saraswati"
+  },
+  {
+    "id": "rama_q1",
+    "text": "జయ్ శ్రీ రామ్ 🙏",
+    "godName": "Rama"
+  },
+  {
+    "id": "rama_q2",
+    "text": "రామ నామం జపించడమే మోక్షానికి మార్గం 🙏",
+    "godName": "Rama"
+  },
+  {
+    "id": "rama_q3",
+    "text": "శ్రీ రాముని కృపతో జీవితం ధన్యమవుతుంది 🙏",
+    "godName": "Rama"
+  },
+  {
+    "id": "rama_q4",
+    "text": "రామ రామ రామ సీతారామ 🙏",
+    "godName": "Rama"
+  },
+  {
+    "id": "rama_q5",
+    "text": "రఘువంశ తిలకుడు శ్రీరాముడు సదా రక్షిస్తాడు 🙏",
+    "godName": "Rama"
+  },
+  {
+    "id": "venkateshwara_q1",
+    "text": "గోవిందా గోవిందా వేంకటరమణా 🙏",
+    "godName": "Venkateshwara"
+  },
+  {
+    "id": "venkateshwara_q2",
+    "text": "బాలాజీ దర్శనంతో పాపాలు తొలగిపోతాయి 🙏",
+    "godName": "Venkateshwara"
+  },
+  {
+    "id": "venkateshwara_q3",
+    "text": "శ్రీ వేంకటేశ్వర స్వామికి జయం 🙏",
+    "godName": "Venkateshwara"
+  },
+  {
+    "id": "venkateshwara_q4",
+    "text": "తిరుపతి దేవుని కృపతో కోరికలు తీరుతాయి 🙏",
+    "godName": "Venkateshwara"
+  },
+  {
+    "id": "venkateshwara_q5",
+    "text": "శేషాచల నివాసా శ్రీ వేంకటేశా 🙏",
+    "godName": "Venkateshwara"
+  },
+  {
+    "id": "durga_q1",
+    "text": "జయ దుర్గా మాతా 🙏",
+    "godName": "Durga"
+  },
+  {
+    "id": "durga_q2",
+    "text": "అమ్మ దుర్గ కాపాడుతుంది సదా 🙏",
+    "godName": "Durga"
+  },
+  {
+    "id": "durga_q3",
+    "text": "శ్రీ దుర్గాయై నమః 🙏",
+    "godName": "Durga"
+  },
+  {
+    "id": "durga_q4",
+    "text": "దుర్గమ్మ అనుగ్రహంతో శత్రువులు తొలగిపోతారు 🙏",
+    "godName": "Durga"
+  },
+  {
+    "id": "durga_q5",
+    "text": "నవదుర్గ మాత సదా రక్షిస్తుంది 🙏",
+    "godName": "Durga"
+  },
+  {
+    "id": "murugan_q1",
+    "text": "శరవణభవ 🙏",
+    "godName": "Murugan"
+  },
+  {
+    "id": "murugan_q2",
+    "text": "మురుగన్ అనుగ్రహంతో జీవితం సుఖమవుతుంది 🙏",
+    "godName": "Murugan"
+  },
+  {
+    "id": "murugan_q3",
+    "text": "శ్రీ సుబ్రహ్మణ్యేశ్వరుని జయం 🙏",
+    "godName": "Murugan"
+  },
+  {
+    "id": "murugan_q4",
+    "text": "స్కందుని కృపతో అన్ని కష్టాలు తొలగిపోతాయి 🙏",
+    "godName": "Murugan"
+  },
+  {
+    "id": "murugan_q5",
+    "text": "వేల్ మురుగా వెற్றి వేల్ 🙏",
+    "godName": "Murugan"
+  }
+]

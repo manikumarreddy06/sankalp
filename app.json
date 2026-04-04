@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "Telugu Bhakti Status Maker",
+    "slug": "telugu-bhakti-status",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.telugubhakti.statusmaker",
+      "googleServicesFile": "./google-services.json",
+      "googleMobileAdsAppId": "ca-app-pub-3859841618293423~8371426177",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3859841618293423~8371426177"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "e190a271-05fb-48c6-ad62-b53293c4e008"
+      }
+    }
+  }
+}
