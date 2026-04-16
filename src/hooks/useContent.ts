@@ -1,15 +1,18 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { Image } from 'react-native';
+import { AppContent, CardState } from '../types';
 import { loadContent } from '../services/content';
 import { getRandomCard, getTodayFestival } from '../utils/generator';
-import { AppContent, CardState } from '../types/index';
 import { fallbackContent } from '../data/fallback';
+import { localFallbackCards } from '../data/localImages';
 
-export default function useContent() {
+export const useContent = () => {
   const [content, setContent] = useState<AppContent | null>(null);
-  const [card, setCard] = useState<CardState | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  const shownImageIds = useRef<string[]>([]);
+  const [card, setCard] = useState<CardState>(
+    localFallbackCards[Math.floor(Math.random() * localFallbackCards.length)]
+  );
+  const [isReady] = useState(true);
+  const shownIds = useRef<string[]>([]);
 
   useEffect(() => {
     async function init() {
@@ -18,42 +21,35 @@ export default function useContent() {
         setContent(data);
         const initialCard = getRandomCard(data, []);
         setCard(initialCard);
-        shownImageIds.current = [initialCard.image.id];
-      } catch (err) {
-        setError('Content load failed, using offline data');
-        const data = fallbackContent;
-        setContent(data);
-        const initialCard = getRandomCard(data, []);
-        setCard(initialCard);
-        shownImageIds.current = [initialCard.image.id];
-      } finally {
-        setLoading(false);
+        shownIds.current = [initialCard.image.id];
+        data.images.forEach(img => {
+          if (img.url) Image.prefetch(img.url);
+        });
+      } catch {
+        setContent(fallbackContent);
+        setCard(getRandomCard(fallbackContent, []));
       }
     }
-    
     init();
   }, []);
 
-  const generateNewCard = () => {
-    if (!content) return;
-    const newCard = getRandomCard(content, shownImageIds.current);
+  const generateNewCard = useCallback(() => {
+    const activeContent = content ?? fallbackContent;
+    const newCard = getRandomCard(activeContent, shownIds.current);
     setCard(newCard);
-    
-    // Keep max 5 recent images in the avoid-list
-    shownImageIds.current = [...shownImageIds.current.slice(-4), newCard.image.id];
-  };
-
-  const festivalToday = useMemo(() => {
-    if (!content) return null;
-    const festival = getTodayFestival(content.festivals);
-    return festival ? festival.label : null;
+    shownIds.current = [...shownIds.current.slice(-5), newCard.image.id];
+    activeContent.images
+      .filter(img => !shownIds.current.includes(img.id))
+      .slice(0, 2)
+      .forEach(img => {
+        if (img.url) Image.prefetch(img.url);
+      });
   }, [content]);
 
   return {
     card,
-    loading,
-    error,
+    isReady,
     generateNewCard,
-    festivalToday
+    festivalToday: content ? getTodayFestival(content) : null
   };
-}
+};

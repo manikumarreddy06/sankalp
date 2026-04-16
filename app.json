@@ -1,16 +1,23 @@
 {
   "expo": {
-    "name": "Telugu Bhakti Status Maker",
+    "name": "Sankalp",
     "slug": "telugu-bhakti-status",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "image": "./assets/splash.png",
+      "resizeMode": "cover",
+      "backgroundColor": "#0D0D0D"
+    },
+
+    "devDependencies": {
+      "@types/react": "~19.1.0",
+      "typescript": "~5.9.2",
+      "cloudinary": "^2.9.0",
+      "firebase-admin": "^13.7.0"
     },
     "ios": {
       "supportsTablet": true
@@ -20,8 +27,8 @@
       "googleServicesFile": "./google-services.json",
       "googleMobileAdsAppId": "ca-app-pub-3859841618293423~8371426177",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#0D0D0D"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
@@ -29,14 +36,15 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
+
     "plugins": [
-      [
-        "react-native-google-mobile-ads",
-        {
-          "androidAppId": "ca-app-pub-3859841618293423~8371426177"
-        }
-      ]
-    ],
+  [
+    "react-native-google-mobile-ads",
+    {
+      "androidAppId": "ca-app-pub-3859841618293423~8371426177"
+    }
+  ]
+],
     "extra": {
       "eas": {
         "projectId": "e190a271-05fb-48c6-ad62-b53293c4e008"

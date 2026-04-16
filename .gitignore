@@ -2,6 +2,9 @@
 
 # dependencies
 node_modules/
+new_images/
+serviceAccountKey.json
+sankalp-release.keystore
 
 # Expo
 .expo/

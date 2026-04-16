@@ -1,89 +1,79 @@
 import { useEffect, useRef, useState } from 'react';
-import { InterstitialAd, AdEventType, TestIds } from 'react-native-google-mobile-ads';
+import {
+  AdEventType,
+  InterstitialAd,
+} from 'react-native-google-mobile-ads';
 
-const INTERSTITIAL_ID = __DEV__
-  ? TestIds.INTERSTITIAL
-  : 'ca-app-pub-3859841618293423/7182362380';
+const INTERSTITIAL_ID = 'ca-app-pub-3859841618293423/7182362380';
 
-export default function useInterstitialAd() {
-  const interstitialRef = useRef<InterstitialAd | null>(null);
-  const [loaded, setLoaded] = useState(false);
+export default function useInterstitialAd(): {
+  showAdThenExecute: (callback: () => void) => void;
+} {
+  const [adLoaded, setAdLoaded] = useState(false);
+  const adRef = useRef<InterstitialAd | null>(null);
+  const callbackRef = useRef<(() => void) | null>(null);
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const loadAd = () => {
-    try {
-      const interstitial = InterstitialAd.createForAdRequest(INTERSTITIAL_ID);
-      interstitialRef.current = interstitial;
+  function loadAd(): void {
+    const ad = InterstitialAd.createForAdRequest(INTERSTITIAL_ID, {
+      requestNonPersonalizedAdsOnly: true,
+    });
 
-      const unsubscribeLoaded = interstitial.addAdEventListener(
-        AdEventType.LOADED,
-        () => {
-          console.log('✓ Interstitial ad loaded');
-          setLoaded(true);
-        }
-      );
+    ad.addAdEventListener(AdEventType.LOADED, () => {
+      setAdLoaded(true);
+    });
 
-      const unsubscribeClosed = interstitial.addAdEventListener(
-        AdEventType.CLOSED,
-        () => {
-          console.log('✓ Interstitial ad closed');
-          setLoaded(false);
-          loadAd();
-        }
-      );
+    ad.addAdEventListener(AdEventType.ERROR, () => {
+      setAdLoaded(false);
 
-      const unsubscribeError = interstitial.addAdEventListener(
-        AdEventType.ERROR,
-        (error) => {
-          console.log('✗ Interstitial ad error:', error);
-          setLoaded(false);
-          setTimeout(() => {
-            console.log('→ Retrying ad load...');
-            loadAd();
-          }, 30000);
-        }
-      );
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+      }
+      retryTimerRef.current = setTimeout(() => {
+        loadAd();
+      }, 30000);
+    });
 
-      interstitial.load();
+    ad.addAdEventListener(AdEventType.CLOSED, () => {
+      setAdLoaded(false);
 
-      return () => {
-        unsubscribeLoaded();
-        unsubscribeClosed();
-        unsubscribeError();
-      };
-    } catch (e) {
-      console.log('✗ Failed to create interstitial:', e);
-      setTimeout(() => loadAd(), 30000);
-    }
-  };
+      if (callbackRef.current) {
+        callbackRef.current();
+        callbackRef.current = null;
+      }
+
+      loadAd();
+    });
+
+    adRef.current = ad;
+    ad.load();
+  }
 
   useEffect(() => {
-    const cleanup = loadAd();
+    loadAd();
+
     return () => {
-      cleanup?.();
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+      }
     };
   }, []);
 
-  const showAdThenExecute = (callback: () => void) => {
-    const interstitial = interstitialRef.current;
+  const showAdThenExecute = (callback: () => void): void => {
+    if (adLoaded && adRef.current) {
+      callbackRef.current = callback;
 
-    if (loaded && interstitial) {
-      console.log('→ Showing interstitial ad...');
-      
-      const unsubscribeClosed = interstitial.addAdEventListener(
-        AdEventType.CLOSED,
-        () => {
-          console.log('✓ Ad closed, executing callback');
-          callback();
-          unsubscribeClosed();
-        }
-      );
-
-      interstitial.show();
+      try {
+        adRef.current.show();
+      } catch {
+        callback();
+      }
     } else {
-      console.log('→ Ad not loaded, executing callback immediately');
       callback();
     }
   };
 
-  return { showAdThenExecute };
+  return {
+    showAdThenExecute,
+  };
 }

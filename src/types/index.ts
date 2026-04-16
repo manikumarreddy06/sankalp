@@ -2,6 +2,7 @@ export type GodImage = {
   id: string;
   url: string;
   godName: string;
+  thumbUrl?: string;
 };
 
 export type TeluguQuote = {
