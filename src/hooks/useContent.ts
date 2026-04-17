@@ -11,7 +11,7 @@ export const useContent = () => {
   const [card, setCard] = useState<CardState>(
     localFallbackCards[Math.floor(Math.random() * localFallbackCards.length)]
   );
-  const [isReady] = useState(true);
+  const [isReady, setIsReady] = useState(false);
   const shownIds = useRef<string[]>([]);
 
   useEffect(() => {
@@ -28,6 +28,8 @@ export const useContent = () => {
       } catch {
         setContent(fallbackContent);
         setCard(getRandomCard(fallbackContent, []));
+      } finally {
+        setIsReady(true);
       }
     }
     init();

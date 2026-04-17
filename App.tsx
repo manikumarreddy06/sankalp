@@ -13,12 +13,13 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
+import * as MediaLibrary from 'expo-media-library';
 import { initAds } from './src/services/ads';
 import useInterstitialAd from './src/hooks/useInterstitialAd';
+import useUserPhoto from './src/hooks/useUserPhoto';
 
 const CONTENT_URL = 'https://manikumarreddy06.github.io/telugu-bhakti-assets/content.json';
 const { width } = Dimensions.get('window');
-const CARD_WIDTH = width - 20;
 
 type GodImage = {
   id: string;
@@ -50,15 +51,10 @@ function pickCard(data: ContentData, excludeIds: string[]) {
     6: 'Hanuman',
   };
   const todayGod = dayGodMap[day] ?? 'Krishna';
-
-  const allAvailable = data.images.filter(
-    img => !excludeIds.includes(img.id)
-  );
+  const allAvailable = data.images.filter(img => !excludeIds.includes(img.id));
   const pool = allAvailable.length > 0 ? allAvailable : data.images;
-
   const todayImages = pool.filter(img => img.godName === todayGod);
   const otherImages = pool.filter(img => img.godName !== todayGod);
-
   let image: GodImage;
   if (todayImages.length > 0 && otherImages.length > 0) {
     image = Math.random() < 0.6
@@ -69,9 +65,7 @@ function pickCard(data: ContentData, excludeIds: string[]) {
   } else {
     image = pool[Math.floor(Math.random() * pool.length)];
   }
-
   const matchingQuotes = data.quotes.filter(q => q.godName === image.godName);
-
   if (matchingQuotes.length === 0) {
     const imagesWithQuotes = pool.filter(img =>
       data.quotes.some(q => q.godName === img.godName)
@@ -83,11 +77,9 @@ function pickCard(data: ContentData, excludeIds: string[]) {
       return { image, quote };
     }
   }
-
   const quote = matchingQuotes.length > 0
     ? matchingQuotes[Math.floor(Math.random() * matchingQuotes.length)]
     : data.quotes[0];
-
   return { image, quote };
 }
 
@@ -96,9 +88,11 @@ export default function App() {
   const [currentImage, setCurrentImage] = useState<GodImage | null>(null);
   const [currentQuote, setCurrentQuote] = useState<Quote | null>(null);
   const [isSharing, setIsSharing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const shownIds = useRef<string[]>([]);
-  const viewShotRef = useRef<View>(null!);
+  const viewShotRef = useRef<View>(null);
   const { showAdThenExecute } = useInterstitialAd();
+  const { photoUri, pickPhoto } = useUserPhoto();
 
   useEffect(() => {
     initAds();
@@ -111,7 +105,7 @@ export default function App() {
         setCurrentQuote(card.quote);
         shownIds.current = [card.image.id];
       })
-      .catch((e) => Alert.alert('Error', String(e)));
+      .catch(() => { });
   }, []);
 
   const generateNewCard = useCallback(() => {
@@ -127,33 +121,56 @@ export default function App() {
     showAdThenExecute(async () => {
       setIsSharing(true);
       try {
-        await new Promise(r => setTimeout(r, 500));
-        const uri = await captureRef(viewShotRef.current!, {
+        await new Promise(r => setTimeout(r, 400));
+        const uri = await captureRef(viewShotRef, {
           format: 'png',
           quality: 1,
           result: 'tmpfile',
         });
-        const isAvailable = await Sharing.isAvailableAsync();
-        if (isAvailable) {
-          await Sharing.shareAsync(uri);
-        }
-      } catch(e) {
-        Alert.alert('Share Error', String(e));
+        await Sharing.shareAsync(uri);
+      } catch (e) {
+        Alert.alert('Error', String(e));
       } finally {
         setIsSharing(false);
       }
     });
   }
 
+  async function handleDownload() {
+    if (isSaving || !currentImage) return;
+    setIsSaving(true);
+    try {
+      const permission = await MediaLibrary.requestPermissionsAsync();
+      if (!permission.granted) {
+        Alert.alert('అనుమతి అవసరం', 'గ్యాలరీ అనుమతి కావాలి');
+        return;
+      }
+      await new Promise(r => setTimeout(r, 400));
+      const uri = await captureRef(viewShotRef, {
+        format: 'png',
+        quality: 1,
+        result: 'tmpfile',
+      });
+      await MediaLibrary.saveToLibraryAsync(uri);
+      Alert.alert('✅', 'చిత్రం గ్యాలరీలో సేవ్ అయింది');
+    } catch (e) {
+      Alert.alert('Error', String(e));
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.container}>
-        <StatusBar barStyle="light-content" backgroundColor="#0D0D0D" />
+        <StatusBar barStyle="light-content" backgroundColor="#000" />
 
+        {/* App Header */}
         <View style={styles.header}>
-          <Text style={styles.title}>Sankalp</Text>
+          <Text style={styles.headerText}>Sankalp</Text>
         </View>
 
+        {/* Card area — fills all space */}
         <View style={styles.cardArea}>
           <View
             ref={viewShotRef}
@@ -169,18 +186,33 @@ export default function App() {
                   style={StyleSheet.absoluteFillObject}
                   resizeMode="cover"
                 />
-                <View style={styles.overlay}>
-                  {currentQuote && (
-                    <>
-                      <Text style={styles.quoteText}>
-                        {currentQuote.text}
-                      </Text>
-                      <Text style={styles.godName}>
-                        — {currentImage.godName} —
-                      </Text>
-                    </>
-                  )}
+
+                {/* Quote text */}
+                <View style={styles.bottomContent}>
+                  <Text style={styles.quoteText}>
+                    {currentQuote?.text}
+                  </Text>
+                  <Text style={styles.godName}>
+                    — {currentImage.godName} —
+                  </Text>
+                  <Text style={styles.watermark}>✦ Sankalp</Text>
                 </View>
+
+                {/* User photo — absolute bottom left */}
+                <TouchableOpacity
+                  onPress={pickPhoto}
+                  style={styles.photoCircle}
+                >
+                  {photoUri ? (
+                    <Image
+                      key={photoUri}
+                      source={{ uri: photoUri }}
+                      style={styles.photoImage}
+                    />
+                  ) : (
+                    <Text style={styles.plusText}>+</Text>
+                  )}
+                </TouchableOpacity>
               </>
             ) : (
               <ActivityIndicator size="large" color="#FFD700" />
@@ -188,96 +220,170 @@ export default function App() {
           </View>
         </View>
 
-        <View style={styles.buttons}>
+        {/* Bottom bar — Share | New Card | Download */}
+        <View style={styles.bottomBar}>
           <TouchableOpacity
-            style={styles.newCardButton}
-            onPress={generateNewCard}
-            disabled={!data}
-          >
-            <Text style={styles.newCardText}>🔄 కొత్త కార్డ్</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.shareButton,
-              isSharing && styles.shareButtonDisabled,
-            ]}
+            style={[styles.sideButton, isSharing && styles.buttonDisabled]}
             onPress={handleShare}
             disabled={isSharing || !currentImage}
           >
             {isSharing
-              ? <ActivityIndicator size="small" color="#000" />
-              : <Text style={styles.shareText}>📤 షేర్ చేయండి</Text>
+              ? <ActivityIndicator size="small" color="#FFD700" />
+              : <Text style={styles.sideButtonText}>షేర్</Text>
+            }
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.centerButton, !data && styles.buttonDisabled]}
+            onPress={generateNewCard}
+            disabled={!data}
+          >
+            <Text style={styles.centerButtonText}>✦ కొత్త కార్డ్</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.sideButton, isSaving && styles.buttonDisabled]}
+            onPress={handleDownload}
+            disabled={isSaving || !currentImage}
+          >
+            {isSaving
+              ? <ActivityIndicator size="small" color="#FFD700" />
+              : <Text style={styles.sideButtonText}>సేవ్</Text>
             }
           </TouchableOpacity>
         </View>
+
       </SafeAreaView>
     </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0D0D0D' },
-  header: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
-  title: { color: '#FFD700', fontSize: 24, fontWeight: '600' },
-  cardArea: { flex: 1, justifyContent: 'center', paddingHorizontal: 10 },
+  container: {
+    flex: 1,
+    backgroundColor: '#000',
+  },
+  header: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 4,
+  },
+  headerText: {
+    color: '#FFD700',
+    fontSize: 22,
+    fontWeight: 'bold',
+    letterSpacing: 1,
+  },
+  cardArea: {
+    flex: 1,
+    paddingHorizontal: 32,
+    paddingTop: 20,
+    paddingBottom: 20,
+  },
   card: {
-    width: CARD_WIDTH,
-    aspectRatio: 0.75,
-    borderRadius: 18,
+    flex: 1,
+    borderRadius: 22,
     overflow: 'hidden',
     backgroundColor: '#1a1a1a',
     justifyContent: 'center',
     alignItems: 'center',
-    alignSelf: 'center',
   },
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.38)',
-    justifyContent: 'flex-end',
+  bottomContent: {
+    position: 'absolute',
+    bottom: 86,
+    left: 16,
+    right: 16,
     alignItems: 'center',
-    padding: 25,
   },
   quoteText: {
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '600',
     textAlign: 'center',
-    lineHeight: 32,
-    textShadowColor: 'rgba(0,0,0,0.75)',
-    textShadowOffset: { width: -1, height: 1 },
-    textShadowRadius: 10,
+    lineHeight: 28,
+    marginBottom: 8,
+    textShadowColor: 'rgba(0,0,0,0.9)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
   },
   godName: {
-    color: 'rgba(255,215,0,0.9)',
-    fontSize: 15,
-    marginTop: 12,
+    color: '#FFD700',
+    fontSize: 13,
     fontWeight: 'bold',
     letterSpacing: 2,
+    textAlign: 'center',
+    textShadowColor: 'rgba(0,0,0,0.9)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
+    marginBottom: 6,
   },
-  buttons: {
+  watermark: {
+    color: 'rgba(255,215,0,0.35)',
+    fontSize: 9,
+    textAlign: 'center',
+    letterSpacing: 2,
+  },
+  photoCircle: {
+    position: 'absolute',
+    bottom: 20,
+    left: 16,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    borderWidth: 2,
+    borderColor: '#FFD700',
+    justifyContent: 'center',
+    alignItems: 'center',
+    overflow: 'hidden',
+  },
+  photoImage: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+  },
+  plusText: {
+    color: '#FFD700',
+    fontSize: 24,
+    fontWeight: '300',
+  },
+  bottomBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 16,
-    paddingBottom: 32,
-    paddingTop: 12,
-    gap: 12,
+    paddingBottom: 24,
+    paddingTop: 4,
+    gap: 10,
   },
-  newCardButton: {
+  sideButton: {
+    width: 64,
     height: 52,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderRadius: 26,
+    backgroundColor: '#1a1a1a',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
-    borderRadius: 14,
+    borderColor: 'rgba(255,215,0,0.4)',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  newCardText: { color: '#FFFFFF', fontSize: 17, fontWeight: '600' },
-  shareButton: {
+  sideButtonText: {
+    color: '#FFD700',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  centerButton: {
+    flex: 1,
     height: 52,
     backgroundColor: '#FFD700',
-    borderRadius: 14,
+    borderRadius: 26,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  shareButtonDisabled: { backgroundColor: 'rgba(255,215,0,0.5)' },
-  shareText: { color: '#000000', fontSize: 17, fontWeight: '700' },
+  centerButtonText: {
+    color: '#000',
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  buttonDisabled: {
+    opacity: 0.5,
+  },
 });
