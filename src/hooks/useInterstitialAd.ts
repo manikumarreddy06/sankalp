@@ -1,79 +1,84 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  AdEventType,
   InterstitialAd,
+  AdEventType,
+  TestIds,
 } from 'react-native-google-mobile-ads';
 
-const INTERSTITIAL_ID = 'ca-app-pub-3859841618293423/7182362380';
+const adUnitId = __DEV__
+  ? TestIds.INTERSTITIAL
+  : 'ca-app-pub-3859841618293423/7182362380';
 
-export default function useInterstitialAd(): {
-  showAdThenExecute: (callback: () => void) => void;
-} {
-  const [adLoaded, setAdLoaded] = useState(false);
-  const adRef = useRef<InterstitialAd | null>(null);
-  const callbackRef = useRef<(() => void) | null>(null);
-  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+export default function useInterstitialAd() {
+  const interstitial = useRef(
+    InterstitialAd.createForAdRequest(adUnitId)
+  );
 
-  function loadAd(): void {
-    const ad = InterstitialAd.createForAdRequest(INTERSTITIAL_ID, {
-      requestNonPersonalizedAdsOnly: true,
-    });
-
-    ad.addAdEventListener(AdEventType.LOADED, () => {
-      setAdLoaded(true);
-    });
-
-    ad.addAdEventListener(AdEventType.ERROR, () => {
-      setAdLoaded(false);
-
-      if (retryTimerRef.current) {
-        clearTimeout(retryTimerRef.current);
-      }
-      retryTimerRef.current = setTimeout(() => {
-        loadAd();
-      }, 30000);
-    });
-
-    ad.addAdEventListener(AdEventType.CLOSED, () => {
-      setAdLoaded(false);
-
-      if (callbackRef.current) {
-        callbackRef.current();
-        callbackRef.current = null;
-      }
-
-      loadAd();
-    });
-
-    adRef.current = ad;
-    ad.load();
-  }
+  const [loaded, setLoaded] = useState(false);
+  const actionRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    loadAd();
+    const ad = interstitial.current;
+
+    const unsubscribeLoaded = ad.addAdEventListener(
+      AdEventType.LOADED,
+      () => {
+        console.log('✅ Ad Loaded');
+        setLoaded(true);
+      }
+    );
+
+    const unsubscribeClosed = ad.addAdEventListener(
+      AdEventType.CLOSED,
+      () => {
+        console.log('🎯 Ad Closed → executing action');
+
+        setLoaded(false);
+
+        // 🔥 execute after ad closes
+        if (actionRef.current) {
+          actionRef.current();
+          actionRef.current = null;
+        }
+
+        ad.load(); // preload next ad
+      }
+    );
+
+    const unsubscribeError = ad.addAdEventListener(
+      AdEventType.ERROR,
+      (error) => {
+        console.log('❌ Ad Error:', error);
+        setLoaded(false);
+
+        // fallback → execute action
+        if (actionRef.current) {
+          actionRef.current();
+          actionRef.current = null;
+        }
+      }
+    );
+
+    // 🔥 preload
+    ad.load();
 
     return () => {
-      if (retryTimerRef.current) {
-        clearTimeout(retryTimerRef.current);
-      }
+      unsubscribeLoaded();
+      unsubscribeClosed();
+      unsubscribeError();
     };
   }, []);
 
-  const showAdThenExecute = (callback: () => void): void => {
-    if (adLoaded && adRef.current) {
-      callbackRef.current = callback;
-
-      try {
-        adRef.current.show();
-      } catch {
-        callback();
-      }
+  const showAdThenExecute = (callback: () => void) => {
+    if (loaded) {
+      console.log('🚀 Showing Ad');
+      actionRef.current = callback;
+      interstitial.current.show();
     } else {
+      console.log('⚠️ Ad not ready → direct execution');
       callback();
     }
   };
 
-  return {
-    showAdThenExecute,
-  };
+  return { showAdThenExecute };
 }

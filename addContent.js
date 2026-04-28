@@ -7,7 +7,7 @@ const { execSync } = require('child_process');
 const CLOUDINARY_CLOUD_NAME = 'dttjp9djs';
 const CLOUDINARY_API_KEY    = '754133528562937';
 const CLOUDINARY_API_SECRET = '8lWEfQ8vKu-52qX8igrDJuUuXYU';
-const GITHUB_REPO_PATH      = 'C:\\Users\\mani4\\telugu-bhakti-assets';
+const GITHUB_REPO_PATH      = 'C:\\Users\\manikumar reddy\\Desktop\\sankalp\\telugu-bhakti-assets';
 const CONTENT_JSON_PATH     = path.join(GITHUB_REPO_PATH, 'content.json');
 const BACKUP_JSON_PATH      = path.join(GITHUB_REPO_PATH, 'content.json.backup');
 const NEW_IMAGES_DIR        = path.join(__dirname, 'new_images');
@@ -88,8 +88,17 @@ function validateJson(content) {
 }
 
 function checkMissingQuotes(content) {
-  const godsWithImages = new Set(content.images.map(img => img.godName));
-  const godsWithQuotes = new Set(content.quotes.map(q => q.godName));
+  const godsWithImages = new Set((content.images || []).map(img => img.godName));
+  const allQuotes = [
+    ...(content.quotes || []),
+    ...(content.quotes_bhagavad_gita || []),
+    ...(content.quotes_ramayana || []),
+    ...(content.quotes_upanishads || []),
+    ...(content.quotes_mahabharata || []),
+    ...(content.quotes_puranas || []),
+    ...(content.quotes_modern_devotional || [])
+  ];
+  const godsWithQuotes = new Set(allQuotes.map(q => q.godName));
   return [...godsWithImages].filter(g => !godsWithQuotes.has(g));
 }
 
@@ -179,10 +188,23 @@ async function main() {
   try {
     const raw = fs.readFileSync(CONTENT_JSON_PATH, 'utf8');
     content = JSON.parse(raw);
+    
+    // Support new JSON structure where quotes are split into categories
+    if (!content.quotes) {
+      content.quotes = [];
+    }
+    const totalQuotes = content.quotes.length + 
+      (content.quotes_bhagavad_gita?.length || 0) +
+      (content.quotes_ramayana?.length || 0) +
+      (content.quotes_upanishads?.length || 0) +
+      (content.quotes_mahabharata?.length || 0) +
+      (content.quotes_puranas?.length || 0) +
+      (content.quotes_modern_devotional?.length || 0);
+
     console.log(`✓ Loaded content.json`);
     console.log(`  Version: ${content.version}`);
-    console.log(`  Images:  ${content.images.length}`);
-    console.log(`  Quotes:  ${content.quotes.length}\n`);
+    console.log(`  Images:  ${content.images?.length || 0}`);
+    console.log(`  Quotes:  ${totalQuotes}\n`);
   } catch (e) {
     console.log('✗ Failed to load content.json:', e.message);
     console.log('  Make sure repo is cloned at:', GITHUB_REPO_PATH);
@@ -301,7 +323,15 @@ async function main() {
   console.log('✓ Done!');
   console.log(`✓ Images added:  ${newImages.length}`);
   console.log(`✓ Total images:  ${content.images.length}`);
-  console.log(`✓ Total quotes:  ${content.quotes.length}`);
+  const totalQuotes = content.quotes.length + 
+    (content.quotes_bhagavad_gita?.length || 0) +
+    (content.quotes_ramayana?.length || 0) +
+    (content.quotes_upanishads?.length || 0) +
+    (content.quotes_mahabharata?.length || 0) +
+    (content.quotes_puranas?.length || 0) +
+    (content.quotes_modern_devotional?.length || 0);
+
+  console.log(`✓ Total quotes:  ${totalQuotes}`);
   console.log(`✓ New version:   ${content.version}`);
 
   if (failedFiles.length > 0) {

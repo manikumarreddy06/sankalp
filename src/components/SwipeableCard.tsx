@@ -47,14 +47,14 @@ export default function SwipeableCard({
   }, [opacity, translateX]);
 
   const pan = Gesture.Pan()
-    .onStart((e) => {
+    .onStart((_e: any) => {
       // startX tracked via translateX.value directly
     })
-    .onUpdate((e) => {
+    .onUpdate((e: any) => {
       if (disabled) return;
       translateX.value = e.translationX;
     })
-    .onEnd((e) => {
+    .onEnd((e: any) => {
       if (disabled) {
         translateX.value = withSpring(0, { damping: 15 });
         return;

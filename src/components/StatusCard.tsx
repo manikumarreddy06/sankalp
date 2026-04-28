@@ -7,9 +7,13 @@ import { localImages } from '../data/localImages';
 const { width } = Dimensions.get('window');
 const CARD_WIDTH = width - 20;
 
-export default function StatusCard({ card }: { card: CardState }) {
+type StatusCardProps = {
+  card: CardState;
+};
+
+const StatusCard = React.forwardRef<View, StatusCardProps>(({ card }, ref) => {
   return (
-    <View style={styles.container}>
+    <View ref={ref} style={styles.container}>
       <View style={styles.cardFrame}>
         <Image
           source={
@@ -34,7 +38,11 @@ export default function StatusCard({ card }: { card: CardState }) {
       </View>
     </View>
   );
-}
+});
+
+StatusCard.displayName = 'StatusCard';
+
+export default StatusCard;
 
 const styles = StyleSheet.create({
   container: {
