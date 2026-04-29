@@ -20,7 +20,8 @@ A React Native / Expo mobile application for discovering, generating, and sharin
 - `src/services/` - Firebase, ads, notifications integrations
 - `src/hooks/` - Custom hooks (useContent, useInterstitialAd)
 - `src/types/` - TypeScript interfaces
-- `src/data/` - Fallback local data (slokas, images)
+- `src/data/` - Fallback local data (slokas, images, books)
+  - `books.ts` — 8 books (4 audio + 4 eBooks) with full Hindu mythology content
 - `src/utils/` - Helper utilities
 - `assets/` - Static images, icons, splash screen
 - `generated_content/` - Cached generated JSON files
