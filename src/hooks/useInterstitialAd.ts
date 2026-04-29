@@ -1,81 +1,85 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  InterstitialAd,
-  AdEventType,
-  TestIds,
-} from 'react-native-google-mobile-ads';
 
 const adUnitId = __DEV__
-  ? TestIds.INTERSTITIAL
+  ? 'ca-app-pub-3940256099942544/1033173712'
   : 'ca-app-pub-3859841618293423/7182362380';
 
 export default function useInterstitialAd() {
-  const interstitial = useRef(
-    InterstitialAd.createForAdRequest(adUnitId)
-  );
-
+  const interstitialRef = useRef<any>(null);
   const [loaded, setLoaded] = useState(false);
   const actionRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    const ad = interstitial.current;
+    let unsubscribeLoaded: (() => void) | undefined;
+    let unsubscribeClosed: (() => void) | undefined;
+    let unsubscribeError: (() => void) | undefined;
 
-    const unsubscribeLoaded = ad.addAdEventListener(
-      AdEventType.LOADED,
-      () => {
-        console.log('✅ Ad Loaded');
-        setLoaded(true);
-      }
-    );
+    try {
+      const {
+        InterstitialAd,
+        AdEventType,
+      } = require('react-native-google-mobile-ads');
 
-    const unsubscribeClosed = ad.addAdEventListener(
-      AdEventType.CLOSED,
-      () => {
-        console.log('🎯 Ad Closed → executing action');
+      const ad = InterstitialAd.createForAdRequest(adUnitId);
+      interstitialRef.current = ad;
 
-        setLoaded(false);
-
-        // 🔥 execute after ad closes
-        if (actionRef.current) {
-          actionRef.current();
-          actionRef.current = null;
+      unsubscribeLoaded = ad.addAdEventListener(
+        AdEventType.LOADED,
+        () => {
+          setLoaded(true);
         }
+      );
 
-        ad.load(); // preload next ad
-      }
-    );
+      unsubscribeClosed = ad.addAdEventListener(
+        AdEventType.CLOSED,
+        () => {
+          setLoaded(false);
 
-    const unsubscribeError = ad.addAdEventListener(
-      AdEventType.ERROR,
-      (error) => {
-        console.log('❌ Ad Error:', error);
-        setLoaded(false);
+          if (actionRef.current) {
+            actionRef.current();
+            actionRef.current = null;
+          }
 
-        // fallback → execute action
-        if (actionRef.current) {
-          actionRef.current();
-          actionRef.current = null;
+          ad.load();
         }
-      }
-    );
+      );
 
-    // 🔥 preload
-    ad.load();
+      unsubscribeError = ad.addAdEventListener(
+        AdEventType.ERROR,
+        () => {
+          setLoaded(false);
+
+          if (actionRef.current) {
+            actionRef.current();
+            actionRef.current = null;
+          }
+        }
+      );
+
+      ad.load();
+    } catch (e) {
+      console.warn('Ads not available in this environment:', e);
+    }
 
     return () => {
-      unsubscribeLoaded();
-      unsubscribeClosed();
-      unsubscribeError();
+      try {
+        unsubscribeLoaded?.();
+        unsubscribeClosed?.();
+        unsubscribeError?.();
+      } catch {}
     };
   }, []);
 
   const showAdThenExecute = (callback: () => void) => {
-    if (loaded) {
-      console.log('🚀 Showing Ad');
-      actionRef.current = callback;
-      interstitial.current.show();
-    } else {
-      console.log('⚠️ Ad not ready → direct execution');
+    try {
+      if (loaded && interstitialRef.current) {
+        actionRef.current = callback;
+        interstitialRef.current.show();
+      } else {
+        callback();
+      }
+    } catch (e) {
+      console.warn('Error showing ad:', e);
       callback();
     }
   };

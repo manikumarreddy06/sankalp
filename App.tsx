@@ -86,11 +86,11 @@ const CATEGORIES = [
   { id: 'Favorites', icon: 'heart-outline' },
   { id: 'Venkateswara', icon: 'flower-outline' },
   { id: 'Krishna', icon: 'feather' },
-  { id: 'Shiva', icon: 'trident' },
+  { id: 'Shiva', icon: 'star-three-points' },
   { id: 'Rama', icon: 'bow-arrow' },
   { id: 'Hanuman', icon: 'mace' },
   { id: 'Ganesha', icon: 'elephant' },
-  { id: 'Lakshmi', icon: 'lotus' },
+  { id: 'Lakshmi', icon: 'flower-pollen-outline' },
   { id: 'Durga', icon: 'sword' },
   { id: 'Ayyappa', icon: 'bell-outline' },
 ];
